@@ -15,6 +15,8 @@ RUN pip install --no-cache-dir -r requirements.txt \
 COPY app.py subir.py meta-public.json ./
 COPY publicadorx publicadorx
 COPY web web
+# El origen puede traer permisos restringidos; el proceso no corre como root.
+RUN chmod -R a+rX /srv
 
 ENV PX_DATA=/data PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 HF_HOME=/data/modelos
 USER px
