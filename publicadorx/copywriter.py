@@ -7,7 +7,7 @@ from fastapi import HTTPException
 
 from . import ai, analysis, media, platforms, posts, systems
 from .ai import STR, AIError, arr, obj
-from .db import db, one, rows
+from .db import db, rows
 
 TONES = {
     "title": "Escribe un título o primera línea nuevo y mejor. Conserva la descripción y los hashtags tal cual.",
@@ -262,19 +262,3 @@ def refine(brand, video, network, action, title, description, hashtags, request=
         brand, video, result["title"], result["description"]
     )
     return result
-
-
-def annotate(brand, post):
-    """Tipo de gancho y llamada a la acción de una publicación, si salió de una propuesta."""
-    with db() as c:
-        p = one(c, "SELECT * FROM posts WHERE brand=? AND id=?", brand, post)
-        for r in rows(
-            c,
-            "SELECT data FROM proposals WHERE brand=? AND video=?",
-            brand,
-            p["video"],
-        ):
-            for o in json.loads(r["data"]):
-                if o["title"] == p["title"] and o["description"] == p["description"]:
-                    return {"hook": o["hook"], "cta": bool(o["cta"])}
-    return {}
