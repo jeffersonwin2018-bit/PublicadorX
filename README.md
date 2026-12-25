@@ -2,7 +2,7 @@
 
 Estudio privado para preparar, aprobar y publicar videos cortos en varias redes. Cada **sistema** (Xapiensys, Jinfax o los que crees) tiene su propia biblioteca, textos, cuentas, IA, métricas y credenciales. La IA y los asistentes proponen; solo el propietario aprueba.
 
-Flujo: elegir sistema → subir video → analizar → revisar textos por red → aprobar destinos exactos → publicar o programar → ver el resultado de cada red.
+Flujo: elegir sistema → subir uno o varios videos → se adaptan y se escriben los textos de cada red → revisar el conjunto → publicar o programar → ver el resultado de cada red. Los textos automáticos necesitan una IA conectada.
 
 ## Arrancar
 

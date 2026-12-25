@@ -1,6 +1,6 @@
 import { S, at, run, when } from "../api.js";
 import { button, bytes, confirm, dialog, empty, field, fill, form, h, icon, input, seconds, select, status } from "../ui.js";
-import { card, uploader } from "./studio.js";
+import { card, uploaded, uploader } from "./studio.js";
 
 const f = { search: "", kind: "", folder: "", tag: "", use: "" };
 let root, adding;
@@ -14,7 +14,7 @@ export function render(el) {
   const pick = (key, label, options) => select([["", label], ...options], f[key], { "aria-label": label, onchange: (e) => { f[key] = e.target.value; draw(); } });
   const total = all.reduce((n, v) => n + (v.size || 0), 0);
   fill(root, h("header.page", h("div", h("h1", "Biblioteca multimedia"), h("p", `${all.length} ${all.length === 1 ? "archivo" : "archivos"} · ${bytes(total)}`)), button("Subir archivos", () => { adding = !adding; render(root); }, { kind: "primary", iconName: "upload" })),
-    (adding || !all.length) && uploader(() => (adding = false)),
+    (adding || !all.length) && uploader((ids) => { adding = false; uploaded(ids); }),
     all.length > 0 && h("div.filters", input({ type: "search", placeholder: "Buscar por nombre o etiqueta", "aria-label": "Buscar", value: f.search, oninput: (e) => { f.search = e.target.value; draw(); } }),
       pick("kind", "Todo tipo", [["video", "Videos"], ["image", "Imágenes"]]), folders.length > 0 && pick("folder", "Todas las carpetas", folders.map((x) => [x, x])), tags.length > 0 && pick("tag", "Todas las etiquetas", tags.map((x) => [x, "#" + x])), pick("use", "Cualquier uso", [["new", "Sin publicar"], ["used", "Publicados"], ["edited", "Versiones preparadas"]])), grid);
   function draw() {

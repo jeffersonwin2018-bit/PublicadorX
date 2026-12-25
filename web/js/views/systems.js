@@ -39,8 +39,9 @@ function edit(root) {
   for (const [k] of LISTS) f[k] = area({ rows: 3 }, (p[k] || []).join("\n"));
   const templates = Object.fromEntries(S.info.main_networks.map((n) => [n, area({ rows: 2, placeholder: "Estructura o cierre fijo para " + n }, p.templates?.[n] || "")]));
   const auto = {
-    analyze_on_upload: toggle("Analizar cada video al subirlo", a.analyze_on_upload, null, "Con un proveedor de IA de pago, consume saldo en cada video."),
-    generate_after_analysis: toggle("Redactar propuestas después del análisis", a.generate_after_analysis, null, "Quedan pendientes de tu aprobación."),
+    analyze_on_upload: toggle("Preparar cada video al subirlo", a.analyze_on_upload, null, "Mide, transcribe y analiza. Con un proveedor de IA de pago, consume saldo en cada video."),
+    make_compatible: toggle("Adaptar el archivo a todas las redes", a.make_compatible, null, "Si hace falta, crea una copia vertical 1080 × 1920 en MP4 con el volumen nivelado. El original se conserva."),
+    generate_after_analysis: toggle("Escribir el texto de cada red", a.generate_after_analysis, null, "Un texto distinto por cuenta, pendiente de tu aprobación."),
     collect_metrics: toggle("Leer métricas de lo publicado", a.collect_metrics),
   };
   const delay = input({ type: "number", min: 5, max: 1440, value: a.max_delay_minutes });

@@ -42,7 +42,7 @@ from .connectors import CONNECTORS
 from .connectors.base import Reauthorize, Rejected, Retry, Uncertain
 from .connectors.youtube import parse_client
 from .db import MAIN_NETWORKS, NETWORKS, db, init, one, rows
-from .mcp_server import after_upload, mcp
+from .mcp_server import after_upload, mcp, prepare
 from .security import Throttle, client_ip, logged
 
 for name in ("httpx", "httpx2", "mcp"):  # Registran URL y parámetros en INFO.
@@ -640,6 +640,14 @@ def analyze(
             {"video": video, "force": force, "generate": generate},
         )
     }
+
+
+@app.post("/api/{brand}/videos/{video}/prepare")
+def prepare_video(brand: int, video: str):
+    """Analiza, adapta el archivo y escribe un borrador por cuenta. No aprueba ni envía."""
+    if media.get(brand, video)["kind"] != "video":
+        raise HTTPException(422, "Elige un video.")
+    return {"job": prepare(brand, video)}
 
 
 @app.post("/api/{brand}/videos/{video}/generate")

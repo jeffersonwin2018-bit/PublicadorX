@@ -40,8 +40,8 @@ PROFILE_LISTS = {
     "banned": 80,
 }
 AUTOMATION = {
-    "analyze_on_upload": False,
-    "generate_after_analysis": False,
+    "analyze_on_upload": True,
+    "generate_after_analysis": True,
     "make_compatible": True,
     "collect_metrics": True,
     "max_delay_minutes": 180,

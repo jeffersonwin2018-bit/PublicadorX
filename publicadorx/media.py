@@ -357,6 +357,7 @@ def delete(brand, video):
 # ---------------------------------------------------------------- preparación
 
 RECIPES = {
+    "networks": "Optimizado para todas las redes",
     "compatible": "MP4 H.264 + AAC",
     "vertical_blur": "Vertical 1080 × 1920 con fondo difuminado",
     "vertical_crop": "Vertical 1080 × 1920 recortado al centro",
@@ -365,6 +366,12 @@ RECIPES = {
     "loudness": "Volumen normalizado a −14 LUFS",
     "subtitles": "Subtítulos incrustados",
 }
+
+
+VERTICAL = (
+    "split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=24:4[bg];"
+    "[b]scale=1080:1920:force_original_aspect_ratio=decrease:force_divisible_by=2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2"
+)
 
 
 def srt_time(seconds):
@@ -402,7 +409,31 @@ def to_srt(segments, width=38):
     )
 
 
-def render(brand, video, recipe, srt=None, progress=lambda p: None):
+def network_changes(m, loudness=None):
+    """Qué le falta a un archivo para servir en todas las redes: (filtros de video, normalizar volumen).
+
+    Un solo archivo vertical 1080 × 1920 en MP4 H.264 + AAC cumple los requisitos de todas.
+    """
+    width, height, info = m["width"], m["height"], m["info"]
+    ratio, filters = width / height, []
+    # Los videos largos horizontales conservan su formato: no son reels.
+    if m["duration"] <= 180 and not 0.56 <= ratio <= 0.7:
+        filters.append("vertical")
+    elif min(width, height) > 1080:
+        filters.append("scale")
+    if (
+        info.get("container") != "mp4"
+        or info.get("vcodec") != "h264"
+        or info.get("acodec") not in (None, "aac")
+        or info.get("fps", 0) > 60
+    ):
+        filters.append("format")
+    # Por debajo de -50 LUFS es silencio o ruido: subirlo lo empeora.
+    quiet = loudness is not None and loudness > -50 and abs(loudness + 14) > 2
+    return filters, quiet
+
+
+def render(brand, video, recipe, srt=None, progress=lambda p: None, loudness=None):
     if recipe not in RECIPES:
         raise HTTPException(422, "Preparación desconocida.")
     media = get(brand, video)
@@ -411,12 +442,18 @@ def render(brand, video, recipe, srt=None, progress=lambda p: None):
     source, dest = path_of(brand, video), new_path(brand, ".mp4")
     fit = "scale=trunc(iw/2)*2:trunc(ih/2)*2"
     filters = {
-        "vertical_blur": "split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=24:4[bg];"
-        "[b]scale=1080:1920:force_original_aspect_ratio=decrease:force_divisible_by=2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2",
+        "vertical_blur": VERTICAL,
         "vertical_crop": "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920",
         "square": "scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080",
         "compress": "scale='if(gt(iw,ih),min(1920,iw),min(1080,iw))':-2",
     }.get(recipe, fit)
+    normalize = recipe == "loudness"
+    if recipe == "networks":
+        changes, normalize = network_changes(media, loudness)
+        if "vertical" in changes:
+            filters = VERTICAL
+        elif "scale" in changes:
+            filters = "scale='if(gt(iw,ih),-2,1080)':'if(gt(iw,ih),1080,-2)'"
     subtitle = dest.with_suffix(".srt")
     if recipe == "subtitles":
         if not srt:
@@ -467,7 +504,7 @@ def render(brand, video, recipe, srt=None, progress=lambda p: None):
         "-map_metadata",
         "-1",
     ]
-    if recipe == "loudness":
+    if normalize and media["info"].get("acodec"):
         args += ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11"]
     if media["info"].get("fps", 0) > 60:
         args += ["-r", "60"]

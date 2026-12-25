@@ -238,24 +238,36 @@ def subir_bloque(
     finally:
         path.unlink(missing_ok=True)
     audit(ctx["actor"], "video.subir", brand, video, nombre)
-    after_upload(brand, video)
+    # El asistente trabaja con el archivo que subió; si hace falta adaptarlo usa preparar_video.
+    after_upload(brand, video, optimize=False)
     return {"video": video}
 
 
-def after_upload(brand, video):
+def prepare(brand, video, optimize=True):
+    """Analiza, adapta el archivo y redacta para cada cuenta, según la automatización del sistema."""
     automation = systems.get(brand)["automation"]
-    if automation["analyze_on_upload"] and media.get(brand, video)["kind"] == "video":
-        jobs.enqueue(
-            brand,
-            "analyze",
-            video,
-            {"video": video, "generate": automation["generate_after_analysis"]},
-        )
+    return jobs.enqueue(
+        brand,
+        "prepare",
+        video,
+        {
+            "video": video,
+            "generate": automation["generate_after_analysis"],
+            "optimize": optimize
+            and automation["make_compatible"]
+            and not media.get(brand, video)["parent"],
+        },
+    )
+
+
+def after_upload(brand, video, optimize=True):
+    if systems.get(brand)["automation"]["analyze_on_upload"] and media.get(brand, video)["kind"] == "video":
+        prepare(brand, video, optimize)
 
 
 @tool("subir", read=False, log=True)
 def preparar_video(ctx: Context, video: str, preparacion: str) -> dict[str, Any]:
-    """Crea una versión adaptada sin tocar el original. preparacion: compatible, vertical_blur, vertical_crop, square, compress, loudness o subtitles."""
+    """Crea una versión adaptada sin tocar el original. preparacion: compatible, vertical_blur, vertical_crop, square, compress, loudness, subtitles o networks (la que sirve para todas las redes)."""
     media.get(ctx["brand"], video)
     if preparacion not in media.RECIPES:
         raise ValueError("Preparación desconocida: " + ", ".join(media.RECIPES))

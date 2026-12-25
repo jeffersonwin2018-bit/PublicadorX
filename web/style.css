@@ -434,11 +434,31 @@ td { font-variant-numeric: tabular-nums; }
 .recs li div { display: grid; }
 .recs small { color: var(--soft); }
 
+/* Revisión de un conjunto */
+.queue { display: flex; align-items: center; gap: 14px; margin: 18px 0; color: var(--ink); text-decoration: none; }
+.queue span { flex: 1; display: grid; }
+.queue small { color: var(--soft); }
+.batch { display: grid; gap: 18px; }
+.batch-item { grid-template-columns: 210px minmax(0, 1fr); gap: 22px; }
+.batch-video video { width: 100%; aspect-ratio: 9 / 16; object-fit: contain; background: #000; border-radius: 12px; }
+.batch-body { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.batch-body > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.batch-body h2 { overflow-wrap: anywhere; }
+.batch-post { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.batch-post .row { justify-content: flex-start; }
+.batch-bar { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 18px; padding: 14px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px 14px 0 0; box-shadow: var(--shadow); }
+.batch-bar[hidden] { display: none; }
+.send .group > header { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.send .group > header img { width: 34px; height: 46px; object-fit: cover; border-radius: 6px; }
+.send .group h3 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
 @media (max-width: 1180px) {
   .studio { grid-template-columns: 220px minmax(0, 1fr); }
   .shipping { grid-column: 1 / -1; position: static; }
 }
 @media (max-width: 860px) {
+  .batch-item { grid-template-columns: 1fr; }
+  .batch-video video { max-height: 50vh; }
   #root:has(.side) { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .side { height: auto; padding: 10px 12px; gap: 10px; z-index: 5; border-bottom: 1px solid var(--line); overflow: visible; }
   .btn.burger { display: inline-flex; }

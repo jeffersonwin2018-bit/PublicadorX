@@ -26,6 +26,7 @@ LEASE = 30
 BACKOFF = [60, 300, 900]
 POLLS = [10, 15, 30, 60, 60, 120, 300, 600, 1800, 3600, 7200, 21600, 43200]
 METRIC_TIMES = [3600, 6 * 3600, 86400, 3 * 86400, 7 * 86400, 30 * 86400]
+HEAVY = ("prepare", "render", "analyze", "generate")
 handlers = {}
 
 
@@ -448,7 +449,7 @@ def do_metrics(job):
 
 @handler("render")
 def do_render(job):
-    from .analysis import transcript
+    from .analysis import cached, transcript
 
     data = json.loads(job["payload"])
     srt = None
@@ -462,7 +463,9 @@ def do_render(job):
             last[0] = value
             progress(job, value, "Preparando video")
 
-    new = media.render(job["brand"], data["video"], data["recipe"], srt, report)
+    sha = media.get(job["brand"], data["video"])["sha256"]
+    loudness = (cached(job["brand"], sha, "tecnica") or {}).get("loudness")
+    new = media.render(job["brand"], data["video"], data["recipe"], srt, report, loudness)
     with db(write=True) as c:
         notify(
             job["brand"],
@@ -490,6 +493,38 @@ def do_analyze(job):
     if data.get("generate"):
         progress(job, 0.92, "Redactando propuestas")
         copywriter.generate(job["brand"], data["video"])
+
+
+@handler("prepare")
+def do_prepare(job):
+    """Del archivo recién subido a un borrador por cuenta. Nunca aprueba ni envía."""
+    from . import ai, analysis, copywriter
+
+    brand, data = job["brand"], json.loads(job["payload"])
+    video = data["video"]
+    report = analysis.analyze(brand, video, False, lambda v, m: progress(job, v * 0.5, m))
+    if data.get("optimize"):
+        loudness = (report.get("tecnica") or {}).get("loudness")
+        if any(media.network_changes(media.get(brand, video), loudness)):
+            with db() as c:
+                made = c.execute(
+                    "SELECT id FROM videos WHERE brand=? AND parent=? AND recipe='networks'",
+                    (brand, video),
+                ).fetchone()
+            last = [0]
+
+            def advance(value):
+                if value - last[0] > 0.03:
+                    last[0] = value
+                    progress(job, 0.5 + value * 0.35, "Adaptando el archivo a todas las redes")
+
+            # Repetir el trabajo tras un fallo no crea otra copia.
+            video = made["id"] if made else media.render(
+                brand, video, "networks", progress=advance, loudness=loudness
+            )
+    if data.get("generate") and ai.provider_of(brand):
+        progress(job, 0.88, "Escribiendo el texto de cada red")
+        copywriter.generate(brand, video)
 
 
 @handler("generate")
@@ -578,11 +613,7 @@ class Worker:
         """Nadie más tiene el arrendamiento: lo que figure «en marcha» quedó a medias."""
         for job in rows(c, "SELECT * FROM jobs WHERE state='running'"):
             if job["kind"] != "publish":
-                if job["attempts"] >= 2 and job["kind"] in (
-                    "render",
-                    "analyze",
-                    "generate",
-                ):
+                if job["attempts"] >= 2 and job["kind"] in HEAVY:
                     c.execute(
                         "UPDATE jobs SET state='failed',message='Se interrumpió varias veces.',finished_at=? WHERE id=?",
                         (time.time(), job["id"]),
@@ -629,12 +660,12 @@ class Worker:
                 enqueue(p["brand"], "reconcile", p["id"], c=c)
 
     def claim(self, heavy):
-        kinds = ("render", "analyze", "generate")
+        kinds = HEAVY
         test = "IN" if heavy else "NOT IN"
         with db(write=True) as c:
             row = c.execute(
                 f"""UPDATE jobs SET state='running' WHERE id=(SELECT id FROM jobs WHERE state='queued' AND run_at<=?
-                AND kind {test} (?,?,?) ORDER BY run_at LIMIT 1) RETURNING *""",
+                AND kind {test} ({",".join("?" * len(kinds))}) ORDER BY run_at LIMIT 1) RETURNING *""",
                 (time.time(), *kinds),
             ).fetchone()
             return dict(row) if row else None
@@ -655,8 +686,9 @@ class Worker:
                 "UPDATE jobs SET state=?,message=?,progress=1,finished_at=? WHERE id=? AND state='running'",
                 (state, message, time.time(), job["id"]),
             )
-            if state == "failed" and job["kind"] in ("analyze", "generate", "render"):
+            if state == "failed" and job["kind"] in HEAVY:
                 names = {
+                    "prepare": "la preparación automática",
                     "analyze": "el análisis",
                     "generate": "la redacción",
                     "render": "la preparación",

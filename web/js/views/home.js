@@ -1,6 +1,6 @@
 import { S, ago, at, when } from "../api.js";
 import { button, count, h, fill, icon, net, status } from "../ui.js";
-import { uploader } from "./studio.js";
+import { uploaded, uploader } from "./studio.js";
 import { detail } from "./posts.js";
 
 const row = (p, extra) => h("button.post-row", { type: "button", onclick: () => detail(p.id) }, h("img", { src: at(`/videos/${p.video}/thumb`), alt: "", loading: "lazy" }), net(p.network), h("span", h("strong", p.title || p.description.slice(0, 60)), h("small", extra)), status(p.status));
@@ -27,6 +27,6 @@ export function render(root) {
       h("section.panel", h("h2", "Próximas publicaciones"), next.length ? next.map((p) => row(p, `${when(p.scheduled_at)} · ${ago(p.scheduled_at)}`)) : h("p.muted", "No hay nada programado. ", h("a", { href: "#calendar" }, "Abrir calendario"))),
       recent.length > 0 && h("section.panel", h("h2", "Últimos resultados"), recent.map((p) => row(p, ago(p.published_at))))),
       h("div", pending.length > 0 && h("section.panel.steps", h("h2", "Pon en marcha este sistema"), h("ol", steps.map(([t, d, href, done]) => h("li", { class: done ? "done" : "" }, icon(done ? "circle-check" : "chevron-right"), h("a", { href }, h("strong", t), h("small", d)))))),
-        uploader((ids) => ids.length === 1 && (location.hash = "studio/" + ids[0])),
+        uploader(uploaded),
         h("section.panel", h("h2", "Cuentas"), accounts.length ? h("ul.plain", accounts.map((a) => h("li.row", h("span", net(a.network), " ", a.label), h("small.muted", a.demo ? "Demostración" : a.followers != null ? count(a.followers) + " seguidores" : "")))) : h("p.muted", "Sin cuentas vinculadas. ", h("a", { href: "#accounts" }, "Vincular"))))));
 }

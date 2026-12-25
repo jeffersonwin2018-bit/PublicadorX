@@ -1,13 +1,20 @@
 import { S, api, at, refresh, run, upload } from "../api.js";
 import { area, button, check, confirm, copy, dialog, empty, field, fill, h, icon, input, menu, net, note, seconds, select, skeleton, status, tip, toast, toggle } from "../ui.js";
 import { PRIVACY, send, sendable } from "./send.js";
+import * as batch from "./batch.js";
 
 const LOCKED = ["queued", "sending", "processing", "sent", "inbox", "simulated", "unknown"];
+let inBatch;
 let root, video, account, info, tab, drafts, player, parts, timer, checking;
 
-export function render(el, [id]) {
+export function render(el, [id, list]) {
   root = el;
   leave();
+  inBatch = id === "lote";
+  if (inBatch) {
+    video = parts = null;
+    return batch.render(el, list);
+  }
   video = S.state.videos.find((v) => v.id === id && v.kind === "video");
   if (!video) return start();
   if (parts?.video !== id) {
@@ -59,6 +66,12 @@ export function uploader(done) {
   return zone;
 }
 
+/** Tras subir: a la revisión del conjunto, o al editor si es uno solo y no hay preparación automática. */
+export function uploaded(ids) {
+  const videos = ids.filter((id) => S.state.videos.find((v) => v.id === id)?.kind === "video");
+  if (videos.length) location.hash = videos.length === 1 && !S.state.automation.analyze_on_upload ? "studio/" + videos[0] : "studio/lote/" + videos.join(",");
+}
+
 export function card(v, onclick) {
   return h("button.video-card", { type: "button", onclick }, h("span.thumb", h("img", { src: at(`/videos/${v.id}/thumb`), alt: "", loading: "lazy" }), v.kind === "video" && h("b", seconds(v.duration))), h("strong", v.name), h("small", summary(v)));
 }
@@ -70,8 +83,9 @@ function summary(v) {
 
 function start() {
   const videos = S.state.videos.filter((v) => v.kind === "video").slice(0, 12);
-  fill(root, h("header.page", h("div", h("h1", "Estudio de publicación"), h("p", "Sube un video, revisa los textos de cada red y publica."))),
-    uploader((ids) => ids.length === 1 && (location.hash = "studio/" + ids[0])),
+  fill(root, h("header.page", h("div", h("h1", "Estudio de publicación"), h("p", "Sube uno o varios videos, revisa cómo quedan en cada red y publica."))),
+    uploader(uploaded),
+    batch.pending().length > 0 && h("a.panel.queue", { href: "#studio/lote" }, icon("shield-check"), h("span", h("strong", "Revisar lo que está pendiente"), h("small", batch.pendingText())), icon("chevron-right")),
     videos.length > 0 && h("section", h("h2", "Continúa con uno reciente"), h("div.video-grid", videos.map((v) => card(v, () => (location.hash = "studio/" + v.id))))));
 }
 
@@ -121,6 +135,7 @@ async function load() {
 }
 
 export function update() {
+  if (inBatch) return batch.update();
   if (!video) return root.querySelector(".upload") || start();
   const fresh = S.state.videos.find((v) => v.id === video.id);
   if (!fresh) return (location.hash = "studio");
@@ -148,7 +163,7 @@ function drawAll() {
 function drawJobs() {
   const active = jobs();
   parts.busy = active.length > 0;
-  const names = { analyze: "Analizando", generate: "Redactando", render: "Preparando una versión" };
+  const names = { analyze: "Analizando", generate: "Redactando", prepare: "Preparando para tus redes", render: "Preparando una versión" };
   fill(parts.jobs, active.map((j) => h("div.job", h("strong", names[j.kind] || "Trabajando"), h("span", j.message || "En espera"), h("progress", j.progress ? { max: 1, value: j.progress } : { max: 1 }))));
 }
 

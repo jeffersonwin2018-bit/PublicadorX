@@ -30,6 +30,10 @@ Un proceso de Python (FastAPI) sirve la web, la API, el servidor MCP y la cola. 
 
 Si el propietario fijó una fecha, un asistente no puede adelantarla, cambiarla ni cancelarla.
 
+## Preparación al subir
+
+El trabajo `prepare` analiza el archivo, crea si hace falta una copia que cumple los requisitos de todas las redes (`media.network_changes`) y escribe un borrador por cuenta sobre esa copia. Es una sola copia, no una por red: los reels comparten formato y lo que cambia es el texto. Nunca aprueba ni envía. Los videos subidos por MCP no se adaptan solos: el asistente usa `preparar_video`.
+
 ## Envíos
 
 ```

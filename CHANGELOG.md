@@ -1,5 +1,15 @@
 # Cambios
 
+## 1.1.0 — 25 de diciembre de 2026
+
+**Nuevo**
+- Al subir uno o varios videos se preparan solos: análisis, copia válida para todas las redes si hace falta (vertical 1080 × 1920, MP4 H.264 + AAC, −14 LUFS) y un texto distinto por cuenta. Se puede desactivar en cada sistema.
+- «Revisar y publicar»: todos los videos con sus textos editables, y un solo botón para publicarlos o programarlos con ritmo (uno cada día, cada 12 horas…).
+
+**Corregido**
+- La confirmación con varios videos solo nombraba el primero. Ahora agrupa cada destino bajo su archivo.
+- La opción interna `make_compatible` no hacía nada.
+
 ## 1.0.0 — 25 de diciembre de 2026
 
 Primera versión completa sobre el prototipo original.

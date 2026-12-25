@@ -349,9 +349,11 @@ def report(brand, video):
     if v["parent"]:
         # Una versión adaptada hereda el análisis del original mientras no tenga el suyo.
         origin = report(brand, v["parent"])
-        for stage in ("transcripcion", "comprension"):
+        for stage in ("tecnica", "transcripcion", "ocr", "comprension"):
             if stage not in result and stage in origin:
                 result[stage] = origin[stage]
+                if stage == "tecnica":  # El volumen pudo cambiar; las escenas no.
+                    result[stage] = {**origin[stage], "loudness": None}
                 result["sources"][stage] = {
                     **origin["sources"][stage],
                     "inherited": True,

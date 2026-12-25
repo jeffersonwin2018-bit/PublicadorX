@@ -167,6 +167,49 @@ class Intelligence(Case):
         self.assertEqual(samples.dtype.name, "float32")
         self.assertAlmostEqual(len(samples) / 16000, 4, delta=0.2)
 
+    def test_uploads_are_prepared_for_every_network(self):
+        """Subir varios archivos deja un borrador por cuenta y nunca aprueba ni envía."""
+        self.openai()
+        for i, network in enumerate(("Instagram", "Facebook", "YouTube", "TikTok")):
+            self.account(network, str(i))
+        ai.configure(1, transcriber="off", ocr=False)
+        fake = self.provider(("POST", "/chat/completions", lambda url, kw: chat(
+            {n: [option("Para " + n)] for n in ("instagram", "facebook", "youtube", "tiktok")}
+            if "instagram" in json.dumps(kw["json"]["response_format"]) else COMPREHENSION
+        )))
+        wide = media.new_path(1, ".mov")
+        media.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc=s=640x360:r=10:d=4", "-f", "lavfi", "-i", "sine=440:d=4", "-c:v", "mpeg4", "-c:a", "aac", wide], 30)
+        w = self.client()
+        ids = [
+            w.post("/api/1/videos", files={"file": ("clip.mov", wide.read_bytes())}).json(),
+            w.post("/api/1/videos", files={"file": ("reel.mp4", media.path_of(1, self.video()).read_bytes())}).json(),
+        ]
+        self.advance(2)
+        copies = [v for v in media.library(1) if v["parent"] == ids[0]]
+        self.assertEqual(len(copies), 1)
+        self.assertEqual((copies[0]["width"], copies[0]["height"], copies[0]["info"]["vcodec"], copies[0]["info"]["container"]), (1080, 1920, "h264", "mp4"))
+        self.assertAlmostEqual(analysis.technical(media.path_of(1, copies[0]["id"]), 4, True)["loudness"], -14, delta=2.5)
+        made = [p for p in posts.listing(1) if p["video"] == copies[0]["id"]]
+        self.assertEqual({p["network"]: p["title"] for p in made}, {n: "Para " + n.lower() for n in ("Instagram", "Facebook", "YouTube", "TikTok")})
+        self.assertEqual({p["status"] for p in posts.listing(1)}, {"review"})
+        self.assertFalse(any(p["video"] == ids[0] for p in posts.listing(1)))
+        self.assertEqual(len(posts.listing(1)), 8)
+        self.assertTrue(all("/chat/completions" in url for _, url, _ in fake.calls))
+        # Repetir no duplica ni archivos ni textos.
+        w.post(f"/api/1/videos/{ids[0]}/prepare").raise_for_status()
+        self.advance()
+        self.assertEqual(sum(v["parent"] == ids[0] for v in media.library(1)), 1)
+        self.assertEqual(len(posts.listing(1)), 8)
+
+    def test_network_file_only_changes_when_needed(self):
+        good = {"width": 1080, "height": 1920, "duration": 30, "info": {"container": "mp4", "vcodec": "h264", "acodec": "aac", "fps": 30}}
+        self.assertEqual(media.network_changes(good, -14.5), ([], False))
+        self.assertEqual(media.network_changes(good, -25), ([], True))
+        self.assertEqual(media.network_changes(good, -70), ([], False))
+        self.assertEqual(media.network_changes({**good, "width": 2160, "height": 3840})[0], ["scale"])
+        self.assertEqual(media.network_changes({**good, "width": 1920, "height": 1080})[0], ["vertical"])
+        self.assertEqual(media.network_changes({**good, "width": 1920, "height": 1080, "duration": 600})[0], [])
+
     def test_grounding(self):
         found = platforms.unsupported("Ahorra 40 % en 3 días, garantizado", "en 3 días verás cambios")
         self.assertEqual(len(found), 2)
