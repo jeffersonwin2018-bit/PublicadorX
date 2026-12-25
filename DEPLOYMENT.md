@@ -31,6 +31,19 @@ Tarda entre 5 y 15 minutos. Sin `DOMINIO`, la dirección es la IP con guiones: `
 
 Si algo falla, el registro está en `/var/log/cloud-init-output.log`.
 
+### Gratis en Oracle Cloud
+
+Condiciones consultadas en fuentes de terceros en diciembre de 2026: 2 CPU ARM y 12 GB sin coste. Confírmalas en la consola antes de crear nada.
+
+1. Crea la cuenta. La región principal no se puede cambiar después.
+2. *Compute → Instances → Create instance*. Imagen **Canonical Ubuntu 24.04**; forma **Ampere, VM.Standard.A1.Flex**, con **2 OCPU y 4 GB**.
+3. Red: crea una VCN con subred pública y marca la dirección IPv4 pública. Guarda la clave SSH.
+4. *Advanced options → Management → Cloud-init script*: pega el texto de «Instalación automática».
+5. En la lista de seguridad de la subred, añade dos reglas de entrada desde `0.0.0.0/0`: TCP 80 y TCP 443. Sin ellas el enlace no abre.
+
+- «Out of host capacity» significa que no quedan equipos gratuitos en esa región: prueba otro dominio de disponibilidad o más tarde.
+- Oracle puede detener equipos gratuitos con poco uso durante 7 días. Pide 4 GB y no 12: el uso de memoria cuenta y así refleja lo que el programa necesita. No es una garantía: descarga copias con regularidad.
+
 ### Instalación manual
 
 1. Apunta tu dominio a la IP del servidor y abre los puertos 80 y 443.

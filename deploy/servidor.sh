@@ -19,8 +19,9 @@ if [ -n "$CODIGO" ] && ! [[ "$CODIGO" =~ ^[A-Za-z0-9]{16,}$ ]]; then
 fi
 
 if ! docker compose version >/dev/null 2>&1; then
-  apt-get update -q
-  apt-get install -yq docker.io docker-compose-v2 docker-buildx git curl openssl
+  # Un servidor recién creado puede estar instalando sus propias actualizaciones: se espera.
+  apt-get -o DPkg::Lock::Timeout=600 update -q
+  apt-get -o DPkg::Lock::Timeout=600 install -yq docker.io docker-compose-v2 docker-buildx git curl openssl
 fi
 
 if [ -d "$DESTINO/.git" ]; then
