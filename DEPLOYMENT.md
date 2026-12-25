@@ -13,7 +13,25 @@ El equipo debe estar encendido a la hora de cada publicación programada.
 
 ## En un servidor con dominio
 
-Hace falta para ChatGPT, para Threads y para publicar con tu equipo apagado. Cualquier VPS con Docker y 2 GB de memoria sirve (4 GB si activas la IA local).
+Hace falta para ChatGPT, para Threads y para publicar con tu equipo apagado. Sirve cualquier VPS con Ubuntu 24.04 y 2 GB de memoria (4 GB si activas la IA local).
+
+### Instalación automática
+
+Al crear el servidor, pega esto en el campo *User data* o *Cloud config*. Cambia `CODIGO` por uno inventado de 16 letras y números o más: se pide una sola vez, para crear la contraseña.
+
+```bash
+#!/bin/bash
+export CODIGO=CAMBIA-ESTO
+export DOMINIO=
+curl -fsSLo /root/px.sh https://raw.githubusercontent.com/jeffersonwin2018-bit/PublicadorX/claude/quirky-carson-cef9gy/deploy/servidor.sh
+bash /root/px.sh
+```
+
+Tarda entre 5 y 15 minutos. Sin `DOMINIO`, la dirección es la IP con guiones: `203.0.113.7` → `https://203-0-113-7.sslip.io`. Sirve para entrar y probar; para conectar las redes conviene un dominio propio, porque cada red registra la dirección de retorno. Para ponerlo después o para actualizar, repite `DOMINIO=publica.tudominio.com bash /root/px.sh`.
+
+Si algo falla, el registro está en `/var/log/cloud-init-output.log`.
+
+### Instalación manual
 
 1. Apunta tu dominio a la IP del servidor y abre los puertos 80 y 443.
 2. Copia el proyecto y crea la configuración:

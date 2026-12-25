@@ -4,6 +4,7 @@
 
 **Nuevo**
 - Al subir uno o varios videos se preparan solos: análisis, copia válida para todas las redes si hace falta (vertical 1080 × 1920, MP4 H.264 + AAC, −14 LUFS) y un texto distinto por cuenta. Se puede desactivar en cada sistema.
+- `deploy/servidor.sh`: instala o actualiza un servidor con HTTPS sin configurarlo a mano.
 - «Revisar y publicar»: todos los videos con sus textos editables, y un solo botón para publicarlos o programarlos con ritmo (uno cada día, cada 12 horas…).
 
 **Corregido**
