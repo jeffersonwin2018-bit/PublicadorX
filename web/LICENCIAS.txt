@@ -1,0 +1,3 @@
+Iconos de interfaz: Lucide (ISC), https://lucide.dev
+Logotipos de redes: Simple Icons (CC0), https://simpleicons.org. Las marcas pertenecen a sus dueños.
+Tipografía: Instrument Sans (SIL OFL 1.1), ver fonts/OFL.txt
