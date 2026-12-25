@@ -14,11 +14,10 @@
 ## Sin verificar
 
 - [ ] Envío, consulta de estado y métricas contra las API reales
-- [ ] Transcripción local: el entorno de desarrollo no podía descargar el modelo de Hugging Face
 - [ ] `iniciar.ps1` y el arranque automático en un Windows real; servicio de systemd en un Linux de escritorio
-- [ ] Instalación de FFmpeg con `apt` dentro de la imagen de Docker (repositorio de Debian bloqueado durante el desarrollo; el resto de la imagen sí se probó)
 - [ ] Certificado público de Caddy con un dominio real
-- [ ] Conexión desde ChatGPT y desde Claude Code reales (se probó con el SDK oficial de MCP y un cliente OAuth propio)
+- [ ] Conexión desde ChatGPT real (el flujo OAuth se probó con un cliente propio; Claude Code ya conecta)
+- [ ] Transcripción en español con videos reales (se comprobó con voz sintética en inglés)
 
 ## Mejoras
 

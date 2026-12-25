@@ -152,6 +152,21 @@ class Intelligence(Case):
         found = analysis.read_screen([(0, path.read_bytes())])["lines"]
         self.assertIn("AUDITORIA", " ".join(x["text"] for x in found).upper())
 
+    def test_local_whisper_receives_decoded_audio(self):
+        if not ai.local_engines()["whisper"]:
+            self.skipTest("requirements-ai.txt no está instalado")
+        import faster_whisper
+
+        part = SimpleNamespace(start=0.0, end=1.0, text=" Hola", words=None)
+        with patch.object(faster_whisper, "WhisperModel") as model, patch.dict(analysis._whisper, clear=True):
+            model.return_value.transcribe.return_value = ([part], SimpleNamespace(language="es"))
+            ai.configure(1, transcriber="local:tiny", ocr=False)
+            r = analysis.analyze(1, self.video())
+            samples = model.return_value.transcribe.call_args.args[0]
+        self.assertEqual(r["transcripcion"]["text"], "Hola")
+        self.assertEqual(samples.dtype.name, "float32")
+        self.assertAlmostEqual(len(samples) / 16000, 4, delta=0.2)
+
     def test_grounding(self):
         found = platforms.unsupported("Ahorra 40 % en 3 días, garantizado", "en 3 días verás cambios")
         self.assertEqual(len(found), 2)

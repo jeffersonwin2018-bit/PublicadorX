@@ -123,16 +123,17 @@ def key_moments(scenes, duration, limit=10):
 
 
 def transcribe(brand, path, duration, engine, language, workdir):
-    audio = workdir / "audio.mp3"
+    remote = engine.startswith("provider:")
+    audio = workdir / ("audio.mp3" if remote else "audio.f32")
     media.run(
         [
             "ffmpeg", "-v", "error", *media.SAFE, "-i", path, "-vn", "-ac", "1", "-ar", "16000",
-            "-b:a", "48k", audio,
+            *(("-b:a", "48k") if remote else ("-f", "f32le")), audio,
         ],
         max(120, duration * 2),
     )
     language = language if re.fullmatch(r"[a-z]{2}", language or "") else None
-    if engine.startswith("provider:"):
+    if remote:
         _, provider, model = engine.split(":", 2)
         # El idioma de la marca no se impone: un video puede estar en otro.
         return ai.transcribe_remote(brand, int(provider), model, audio, None)
@@ -140,6 +141,7 @@ def transcribe(brand, path, duration, engine, language, workdir):
         raise AIError(
             "Falta el transcriptor local. Instala requirements-ai.txt o elige otro en Inteligencia artificial."
         )
+    import numpy
     from faster_whisper import WhisperModel
 
     size = engine.split(":", 1)[1]
@@ -155,7 +157,9 @@ def transcribe(brand, path, duration, engine, language, workdir):
                     f"No se pudo preparar el modelo Whisper «{size}». La primera vez se descarga de Hugging Face. ({type(e).__name__})"
                 ) from None
         segments, info = _whisper[size].transcribe(
-            str(audio), vad_filter=True, word_timestamps=True, beam_size=5
+            # Muestras ya decodificadas: faster-whisper no abre archivos con PyAV reciente.
+            numpy.fromfile(audio, "<f4"),
+            vad_filter=True, word_timestamps=True, beam_size=5,
         )
         found = [
             {
