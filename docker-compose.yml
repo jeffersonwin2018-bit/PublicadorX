@@ -1,0 +1,43 @@
+# Local:    docker compose up -d --build            → http://127.0.0.1:8765
+# Servidor: docker compose --profile web up -d --build (con dominio y .env completo)
+services:
+  estudio:
+    build:
+      context: .
+      args:
+        IA: ${PX_IA:-0}
+    restart: unless-stopped
+    environment:
+      PX_PUBLIC_URL: ${PX_PUBLIC_URL:-}
+      PX_SETUP_TOKEN: ${PX_SETUP_TOKEN:-}
+      PX_TRUST_PROXY: ${PX_TRUST_PROXY:-0}
+      PX_MAX_UPLOAD_MB: ${PX_MAX_UPLOAD_MB:-1024}
+      PX_OAUTH_REDIRECT_HOSTS: ${PX_OAUTH_REDIRECT_HOSTS:-}
+    volumes:
+      - datos:/data
+    ports:
+      # Solo este equipo. El acceso público pasa siempre por Caddy.
+      - "127.0.0.1:8765:8765"
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 30s
+
+  caddy:
+    image: caddy:2
+    profiles: [web]
+    restart: unless-stopped
+    depends_on: [estudio]
+    environment:
+      PX_DOMAIN: ${PX_DOMAIN:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+volumes:
+  datos:
+  caddy:

@@ -1,0 +1,17 @@
+# Arranque automático en Linux para tu usuario, sin permisos de administrador.
+# Lo instala ./iniciar.sh --servicio
+[Unit]
+Description=PublicadorX
+After=network-online.target
+
+[Service]
+WorkingDirectory=__RUTA__
+ExecStart=__RUTA__/.venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8765 --no-access-log
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target

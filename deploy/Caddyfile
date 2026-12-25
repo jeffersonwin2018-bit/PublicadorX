@@ -1,0 +1,7 @@
+{$PX_DOMAIN} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy estudio:8765 {
+		header_up X-Forwarded-For {remote_host}
+	}
+}

@@ -1,0 +1,9 @@
+*
+!app.py
+!subir.py
+!meta-public.json
+!requirements.txt
+!requirements-ai.txt
+!publicadorx
+!web
+**/__pycache__
