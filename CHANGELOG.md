@@ -1,5 +1,16 @@
 # Cambios
 
+## Sin publicar
+
+**Comprobado con cuentas reales (26 de diciembre de 2026)**
+- Vinculación e identidad de Facebook, Instagram, YouTube y TikTok en Xapiensys. No se ha enviado ningún video.
+- `PublicadorX.bat` instala y abre el estudio en un Windows 11 real.
+
+**Documentación**
+- `TERMINOS.md`: términos de servicio, que TikTok exige para guardar la app.
+- Meta: permiso `business_management` para Páginas de un portafolio comercial.
+- TikTok: uso del Sandbox y cómo cambiar de aplicación.
+
 ## 1.1.0 — 25 de diciembre de 2026
 
 **Nuevo**

@@ -1,13 +1,13 @@
 # Integraciones
 
-**Estado a 25 de diciembre de 2026.** Los siete conectores están escritos y probados con respuestas simuladas. **Ninguno se ha probado todavía contra una cuenta real.** Las reglas de cada red se consultaron en diciembre de 2026 y cambian a menudo.
+**Estado a 26 de diciembre de 2026.** Los siete conectores están escritos y probados con respuestas simuladas. **Facebook, Instagram, YouTube y TikTok ya vinculan cuentas reales y confirman su identidad.** Ningún envío se ha probado contra una cuenta real. Las reglas de cada red se consultaron en diciembre de 2026 y cambian a menudo.
 
 | Red | Vincular | Publicar | Métricas | Qué falta fuera del código |
 | --- | --- | --- | --- | --- |
-| Facebook (Página) | Sí | Reels | Sí | App Secret y autorización |
-| Instagram profesional | Sí | Reels | Sí | Lo mismo, y estar asociado a la Página |
-| YouTube | Sí | Shorts y videos | Sí | Autorizar el canal; auditoría para publicar en público |
-| TikTok | Sí | Bandeja y directa | Con `video.list` | Crear la app; auditoría para publicar en público |
+| Facebook (Página) | Sí | Reels | Sí | Nada en Xapiensys |
+| Instagram profesional | Sí | Reels | Sí | Nada en Xapiensys; debe estar asociado a la Página |
+| YouTube | Sí | Shorts y videos | Sí | Auditoría para publicar en público |
+| TikTok | Sí | Bandeja y directa | Con `video.list` | Revisión y auditoría para publicar en público |
 | X, LinkedIn | Sí | Sí | X sí; LinkedIn no | Crear la app. X cobra por uso |
 | Threads | Sí | Sí | Con permiso | Servidor con HTTPS: Threads descarga el video de tu dominio |
 
@@ -28,6 +28,8 @@ Una cuenta solo aparece como verificada cuando la API devuelve su identidad y el
 3. Pulsa **Vincular cuenta**, autoriza y elige la Página con su Instagram.
 
 - Versión de la Graph API: v27.0. La v24.0 que usaba el proyecto [caducó en octubre de 2026](https://developers.facebook.com/docs/graph-api/changelog).
+- Si las Páginas pertenecen a un portafolio comercial, la configuración de Facebook Login for Business necesita el permiso `business_management`. Sin él, la autorización responde «no incluye ninguna cuenta publicable».
+- Solo se conectan Páginas, no perfiles personales de Facebook.
 - En modo desarrollo solo funcionan las cuentas con un rol en la app. Para el alcance de Instagram hace falta el permiso `instagram_manage_insights`.
 - [Reels de Facebook por API](https://developers.facebook.com/documentation/video-api/guides/reels-publishing): de 3 a 90 segundos y 30 publicaciones cada 24 horas.
 
@@ -47,6 +49,8 @@ Una cuenta solo aparece como verificada cuando la API devuelve su identidad y el
 2. Permisos mínimos: `user.info.basic` y `video.upload`. Para publicar directamente, `video.publish`. Para métricas, `video.list`.
 3. Registra el retorno y guarda Client key y Client secret en el estudio.
 
+- **Sandbox**: permite usar la bandeja sin enviar la app a revisión. Exige URL de términos ([TERMINOS.md](TERMINOS.md)) y de privacidad. Añade cada cuenta en *Target Users*; si falta, TikTok responde `non_sandbox_target`.
+- La página de TikTok no ofrece renovar la clave de un Sandbox. Para cambiarla, crea otro copiando el actual, desvincula la cuenta en el estudio, guarda las claves nuevas y vuelve a vincular. El estudio no permite cambiar de aplicación con una cuenta vinculada.
 - **Bandeja** (predeterminada): el video llega a tu app de TikTok; tú pegas el texto y publicas. El estudio lo muestra como «En bandeja», nunca como publicado.
 - **Directa**: el estudio consulta las opciones de tu cuenta y te obliga a elegir visibilidad. [Sin auditoría de TikTok](https://developers.tiktok.com/docs/en/content-sharing-guidelines), solo admite visibilidad privada.
 
