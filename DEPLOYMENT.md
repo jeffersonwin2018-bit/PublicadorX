@@ -7,7 +7,7 @@
 Para que arranque solo:
 
 - Linux: `./iniciar.sh --servicio` (servicio de usuario de systemd)
-- Windows: `.\iniciar.ps1 -Servicio` (Programador de tareas)
+- Windows: doble clic en `PublicadorX.bat`. Instala Python y FFmpeg si faltan, arranca al iniciar sesión y abre el navegador. Equivale a `.\iniciar.ps1 -Servicio`
 
 El equipo debe estar encendido a la hora de cada publicación programada.
 
