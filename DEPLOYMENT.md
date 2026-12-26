@@ -35,6 +35,16 @@ Si algo falla, el registro está en `/var/log/cloud-init-output.log`.
 
 Condiciones consultadas en fuentes de terceros en diciembre de 2026: 2 CPU ARM y 12 GB sin coste. Confírmalas en la consola antes de crear nada.
 
+**Con un solo comando.** Entra en la consola de Oracle, abre *Cloud Shell* (icono de terminal, arriba a la derecha) y pega:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/jeffersonwin2018-bit/PublicadorX/claude/quirky-carson-cef9gy/deploy/oracle.sh && bash oracle.sh
+```
+
+Crea la red, abre los puertos 22, 80 y 443, crea el equipo gratuito y muestra el enlace y el código. Si ya hay otro servidor en la cuenta, no toca nada. Si no hay cupo, repítelo más tarde.
+
+**A mano:**
+
 1. Crea la cuenta. La región principal no se puede cambiar después.
 2. *Compute → Instances → Create instance*. Imagen **Canonical Ubuntu 24.04**; forma **Ampere, VM.Standard.A1.Flex**, con **2 OCPU y 4 GB**.
 3. Red: crea una VCN con subred pública y marca la dirección IPv4 pública. Guarda la clave SSH.

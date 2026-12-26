@@ -15,6 +15,7 @@
 
 - [ ] Envío, consulta de estado y métricas contra las API reales
 - [ ] `iniciar.ps1` y el arranque automático en un Windows real; servicio de systemd en un Linux de escritorio
+- [ ] `deploy/oracle.sh` en una cuenta real (se probó con la herramienta oficial de Oracle contra una API simulada)
 - [ ] Servidor ARM de Oracle (todas las dependencias existen para ARM; la imagen no se ha construido ahí)
 - [ ] `deploy/servidor.sh` en un VPS real (se probó con Docker ya instalado y HTTPS local) y certificado público de Caddy
 - [ ] Conexión desde ChatGPT real (el flujo OAuth se probó con un cliente propio; Claude Code ya conecta)
